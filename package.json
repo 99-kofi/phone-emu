@@ -1,0 +1,15 @@
+{
+  "name": "phone-dialer-ussd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Real-time phone dialer simulator: dial *170# to check the GHS account balance.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

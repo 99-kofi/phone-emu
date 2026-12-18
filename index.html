@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" id="themeColor" content="#fdfdfd" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="description" content="Interactive phone dialer: dial *170# to check the GHS account balance in real time." />
+  <title>Phone Dialer · *170# Balance</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ============================ PHONE ============================ -->
+    <section class="stage" id="stage" aria-label="Phone simulator">
+      <div class="device" id="device">
+        <div class="phone" id="phone" data-theme="light">
+
+          <!-- Status bar (shared by every screen) -->
+          <div class="status-bar" aria-hidden="true">
+            <span class="status-time" id="statusTime">00:00</span>
+            <div class="status-right">
+              <svg class="status-signal" viewBox="0 0 18 12" width="16" height="11" fill="currentColor">
+                <rect x="0" y="8" width="3" height="4" rx="1"/>
+                <rect x="4.8" y="5.8" width="3" height="6.2" rx="1"/>
+                <rect x="9.6" y="3.2" width="3" height="8.8" rx="1"/>
+                <rect x="14.4" y="0.4" width="3" height="11.6" rx="1"/>
+              </svg>
+              <span class="status-network" id="statusNetwork">3G</span>
+              <svg class="status-battery" viewBox="0 0 27 13" width="26" height="13" aria-hidden="true">
+                <rect x="0.6" y="0.6" width="22.4" height="11.8" rx="3.6" fill="none" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.1"/>
+                <rect x="2.3" y="2.3" width="19" height="8.4" rx="2" fill="currentColor"/>
+                <path d="M24.6 4.4c1 .3 1.6 1.1 1.6 2.1s-.6 1.8-1.6 2.1V4.4Z" fill="currentColor" fill-opacity="0.45"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- ===================== LIGHT VIEW: TABS ===================== -->
+          <section class="view view-dialer is-active" id="viewDialer" aria-label="Phone keypad">
+            <div class="tab-panels">
+
+              <!-- Keypad panel -->
+              <div class="panel panel-dialer is-active" id="panelKeypad" data-panel="keypad" role="tabpanel" aria-label="Keypad">
+                <div class="dial-display" id="dialDisplay">
+                  <span class="dial-number" id="dialNumber" aria-live="polite"></span>
+                  <button class="dial-backspace" id="backspaceBtn" type="button" aria-label="Delete last digit" title="Delete (hold to clear)">
+                    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M9.3 5.5h9.2A2.5 2.5 0 0 1 21 8v8a2.5 2.5 0 0 1-2.5 2.5H9.3a2 2 0 0 1-1.5-.7L3.1 13a1.5 1.5 0 0 1 0-2l4.7-4.8a2 2 0 0 1 1.5-.7Z"/>
+                      <path d="m11.9 9.4 4.8 5.2m0-5.2-4.8 5.2"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="keypad" id="keypad" role="group" aria-label="Dial pad">
+                  <button class="key" type="button" data-key="1" aria-label="1">
+                    <span class="key-digit">1</span><span class="key-letters" aria-hidden="true">&nbsp;</span>
+                  </button>
+                  <button class="key" type="button" data-key="2" aria-label="2, A B C">
+                    <span class="key-digit">2</span><span class="key-letters" aria-hidden="true">ABC</span>
+                  </button>
+                  <button class="key" type="button" data-key="3" aria-label="3, D E F">
+                    <span class="key-digit">3</span><span class="key-letters" aria-hidden="true">DEF</span>
+                  </button>
+                  <button class="key" type="button" data-key="4" aria-label="4, G H I">
+                    <span class="key-digit">4</span><span class="key-letters" aria-hidden="true">GHI</span>
+                  </button>
+                  <button class="key" type="button" data-key="5" aria-label="5, J K L">
+                    <span class="key-digit">5</span><span class="key-letters" aria-hidden="true">JKL</span>
+                  </button>
+                  <button class="key" type="button" data-key="6" aria-label="6, M N O">
+                    <span class="key-digit">6</span><span class="key-letters" aria-hidden="true">MNO</span>
+                  </button>
+                  <button class="key" type="button" data-key="7" aria-label="7, P Q R S">
+                    <span class="key-digit">7</span><span class="key-letters" aria-hidden="true">PQRS</span>
+                  </button>
+                  <button class="key" type="button" data-key="8" aria-label="8, T U V">
+                    <span class="key-digit">8</span><span class="key-letters" aria-hidden="true">TUV</span>
+                  </button>
+                  <button class="key" type="button" data-key="9" aria-label="9, W X Y Z">
+                    <span class="key-digit">9</span><span class="key-letters" aria-hidden="true">WXYZ</span>
+                  </button>
+                  <button class="key key--symbol" type="button" data-key="*" aria-label="Star">
+                    <span class="key-digit key-symbol key-symbol--star">*</span>
+                  </button>
+                  <button class="key" type="button" data-key="0" data-long="+" aria-label="0, plus (hold for plus)">
+                    <span class="key-digit">0</span><span class="key-letters key-plus" aria-hidden="true">+</span>
+                  </button>
+                  <button class="key key--symbol" type="button" data-key="#" aria-label="Hash">
+                    <span class="key-digit key-symbol key-symbol--hash">#</span>
+                  </button>
+                </div>
+
+                <button class="call-btn" id="callBtn" type="button" aria-label="Call" title="Call (Enter)">
+                  <svg viewBox="0 0 24 24" width="40" height="40" fill="currentColor" aria-hidden="true">
+                    <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Recents panel -->
+              <div class="panel panel-list panel-calls" id="panelCalls" data-panel="calls" role="tabpanel" aria-label="Recent calls">
+                <header class="panel-head">
+                  <h2>Calls</h2>
+                  <button class="text-btn" id="clearCallsBtn" type="button">Clear</button>
+                </header>
+                <ul class="row-list" id="recentsList" aria-live="polite"></ul>
+                <div class="empty-state" id="recentsEmpty">
+                  <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.2"/><path d="M12 7v5.2l3.4 2"/>
+                  </svg>
+                  <p>No recent calls</p>
+                  <span>Dial <strong>*170#</strong> to check your balance.</span>
+                </div>
+              </div>
+
+              <!-- Contacts panel -->
+              <div class="panel panel-list panel-contacts" id="panelContacts" data-panel="contacts" role="tabpanel" aria-label="Contacts">
+                <header class="panel-head">
+                  <h2>Contacts</h2>
+                </header>
+                <ul class="row-list" id="contactsList"></ul>
+              </div>
+            </div>
+
+            <!-- Search overlay (sits above panels, below nav) -->
+            <div class="search-overlay" id="searchOverlay" hidden>
+              <div class="search-bar">
+                <label class="search-field" for="searchInput">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.6 15.6 4.4 4.4"/>
+                  </svg>
+                  <input id="searchInput" type="search" placeholder="Search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+                </label>
+                <button class="search-cancel" id="searchCancel" type="button">Cancel</button>
+              </div>
+              <div class="search-results" id="searchResults" aria-live="polite"></div>
+            </div>
+
+            <!-- Bottom tab bar -->
+            <nav class="tab-bar" aria-label="Phone tabs">
+              <div class="tab-pill" role="tablist" aria-label="Sections">
+                <button class="tab-btn" type="button" role="tab" data-tab="calls" aria-selected="false" aria-label="Calls">
+                  <span class="tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10.4" fill="currentColor"/>
+                      <path d="M12 6.7v5.8l3.7 2.1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                  <span class="tab-label">Calls</span>
+                </button>
+                <button class="tab-btn" type="button" role="tab" data-tab="contacts" aria-selected="false" aria-label="Contacts">
+                  <span class="tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+                      <defs><clipPath id="contactClip"><circle cx="12" cy="12" r="10.4"/></clipPath></defs>
+                      <g clip-path="url(#contactClip)">
+                        <circle cx="12" cy="12" r="10.4" fill="currentColor"/>
+                        <circle cx="12" cy="9.2" r="3.2" fill="#fff"/>
+                        <ellipse cx="12" cy="19.7" rx="6.4" ry="5.2" fill="#fff"/>
+                      </g>
+                    </svg>
+                  </span>
+                  <span class="tab-label">Contacts</span>
+                </button>
+                <button class="tab-btn is-active" type="button" role="tab" data-tab="keypad" aria-selected="true" aria-label="Keypad">
+                  <span class="tab-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+                      <circle cx="4.6" cy="4.6" r="3.05"/><circle cx="12" cy="4.6" r="3.05"/><circle cx="19.4" cy="4.6" r="3.05"/>
+                      <circle cx="4.6" cy="12" r="3.05"/><circle cx="12" cy="12" r="3.05"/><circle cx="19.4" cy="12" r="3.05"/>
+                      <circle cx="4.6" cy="19.4" r="3.05"/><circle cx="12" cy="19.4" r="3.05"/><circle cx="19.4" cy="19.4" r="3.05"/>
+                    </svg>
+                  </span>
+                  <span class="tab-label">Keypad</span>
+                </button>
+              </div>
+              <button class="search-btn" id="searchBtn" type="button" aria-label="Search" aria-expanded="false" aria-controls="searchOverlay">
+                <svg viewBox="0 0 24 24" width="29" height="29" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="10.7" cy="10.7" r="6.4"/><path d="m15.6 15.6 4.6 4.6"/>
+                </svg>
+              </button>
+            </nav>
+          </section>
+
+          <!-- ===================== DARK VIEW: USSD ===================== -->
+          <section class="view view-ussd" id="viewUssd" aria-label="USSD response" aria-hidden="true">
+            <div class="ussd-body" id="ussdBody" role="status" aria-live="polite">
+              <div class="ussd-checking" id="ussdChecking">
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Checking balance…</span>
+              </div>
+              <p class="ussd-text" id="ussdText" hidden></p>
+            </div>
+            <button class="ussd-dismiss" id="dismissBtn" type="button">Dismiss</button>
+            <div class="home-indicator" aria-hidden="true"></div>
+          </section>
+
+          <!-- ===================== DARK VIEW: CALL ===================== -->
+          <section class="view view-call" id="viewCall" aria-label="Call in progress" aria-hidden="true">
+            <div class="call-info">
+              <div class="call-avatar" id="callAvatar" aria-hidden="true">?</div>
+              <h2 class="call-name" id="callName"></h2>
+              <p class="call-number" id="callNumber"></p>
+              <p class="call-status" id="callStatus">calling…</p>
+            </div>
+            <button class="end-call-btn" id="endCallBtn" type="button" aria-label="End call" title="End call (Esc)">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+                <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2Z"/>
+              </svg>
+            </button>
+            <div class="home-indicator" aria-hidden="true"></div>
+          </section>
+
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Runtime state written by the server (data/balance.json)
+data/
+
+# Dependencies (the project has none, kept for safety)
+node_modules/
+
+# Logs and OS noise
+*.log
+.DS_Store
+Thumbs.db
