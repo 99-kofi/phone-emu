@@ -369,7 +369,8 @@
     }
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 2000);
+      // Allow plenty of time for a serverless cold start before falling back offline.
+      const timer = setTimeout(() => ctrl.abort(), 5000);
       let res;
       try {
         res = await fetch('/api/balance', { cache: 'no-store', signal: ctrl.signal });
@@ -392,7 +393,8 @@
 
   async function requestUssd(code) {
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
+    // Generous enough for a cold serverless invocation; local replies in milliseconds.
+    const timer = setTimeout(() => ctrl.abort(), 8000);
     try {
       const res = await fetch('/api/ussd', {
         method: 'POST',

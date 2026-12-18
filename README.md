@@ -9,7 +9,7 @@ An interactive, real-time phone dialer built from the two reference screenshots 
 
 Dial `*170#` on the keypad and press the green call button — the dark balance screen appears, matching the second screenshot. The balance is live: if it changes on the server while the screen is open, the text on the phone updates instantly.
 
-Zero dependencies. Just Node.js 18+ and a browser.
+Zero dependencies. Node.js 18+ is enough for the local server, and the same code deploys to Vercel as static files plus one Function (no build step, no npm packages).
 
 ## Run it
 
@@ -44,6 +44,43 @@ Then open <http://127.0.0.1:3000> in a browser.
 
 - `npm run dev` restarts the server automatically when `server.js` changes.
 
+## Deploy on Vercel
+
+The repo is ready to deploy as-is: no framework, no build command, no dependencies.
+
+- `index.html`, `styles.css`, `app.js` and `favicon.svg` are served as static files.
+- `api/index.js` is a single Node.js Function handling every `/api/*` route, routed via the rewrite in `vercel.json`.
+- `lib/` holds shared balance helpers, the Function handler, and the balance store.
+- `server.js`, `data/` and the reference PNGs are local-only and excluded from the deployment via `.vercelignore`.
+
+**Option A — GitHub integration (recommended):** in Vercel choose **Add New → Project → Import** `99-kofi/phone-emu`. Keep the framework preset as **Other** and leave build/output settings empty. After that, every push to `main` deploys to production automatically.
+
+**Option B — Vercel CLI:**
+
+```powershell
+vercel          # links/creates the project; the first deployment becomes production
+vercel --prod   # later production deployments
+```
+
+### Balance storage on Vercel
+
+Serverless functions do not keep a writable disk, so the Vercel Function picks its balance store at runtime:
+
+- **Default (no setup):** the balance lives in memory on the warm Function instance. Everything works and `*170#` always shows at least the default `GHS 555.14`, but a `POST /api/balance` update can reset on a cold start and may not reach clients served by another instance.
+- **Shared and durable (optional):** add an **Upstash Redis** integration from the Vercel Marketplace to the project (the free tier is plenty) and redeploy. Vercel injects `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`), which the Function detects automatically. It stores the balance under `phonecall:balance:v1` via the Redis REST API (still zero npm packages), and the SSE stream polls it about once per second so every open `*170#` screen updates live.
+
+`GET /api/health` reports which one is active (`"storage": "memory"` or `"redis"`).
+
+```powershell
+# update the deployed balance (replace with your deployment URL)
+Invoke-RestMethod -Uri https://<your-deployment>/api/balance -Method Post `
+  -ContentType 'application/json' -Body '{"currentBalance":605.14,"availableBalance":605.14}'
+```
+
+> The API is intentionally unauthenticated so the demo works out of the box.
+
+SSE on Vercel: the Function allows 30 seconds (`vercel.json`), the event stream closes cleanly after ~20 seconds, and the browser's `EventSource` reconnects automatically using the `retry: 2500` hint — so live balance updates continue without any client changes.
+
 ### Offline / standalone mode
 
 You can also open `index.html` directly from disk (`file://`). The app notices the API is unavailable and runs offline:
@@ -65,7 +102,7 @@ You can also open `index.html` directly from disk (`file://`). The app notices t
 - **Long-press `0`** inserts `+` at the start of the number; **long-press backspace** clears the whole number.
 - **Tabs** — *Calls* lists recent balance checks and calls (tap an entry to put its number back on the keypad, `Clear` empties the list); *Contacts* fills the keypad on tap; the call icon dials immediately.
 - **Search** — the round button next to the tab bar searches contacts and recent calls; `Enter` picks the first result.
-- **Balance updates** — `POST /api/balance` changes the balance, saves it to `data/balance.json` and broadcasts it over SSE, so any open `*170#` screen updates instantly.
+- **Balance updates** — `POST /api/balance` changes the balance (saved to `data/balance.json` locally, or to Redis/in-memory on Vercel) and pushes it over SSE, so any open `*170#` screen updates live.
 
 ## Keyboard shortcuts
 
@@ -85,22 +122,30 @@ Keys are ignored while typing in the search box, and `Enter`/`Space` still activ
 index.html      Markup: phone (dialer, USSD, call views) and inline SVG icons
 styles.css      Styling, measured against the reference screenshots, responsive scaling
 app.js          Client logic: keypad, USSD flow, SSE live updates, simulated calls, tabs, search
-server.js       Zero-dependency Node HTTP server: static files, JSON API, SSE stream
 favicon.svg     App icon
-data/balance.json  Persisted balance (created automatically; excluded from static serving)
+api/index.js    Vercel Function: all /api/* routes (Web fetch handler, SSE streaming)
+lib/balance.js  Shared balance validation, timestamp and USSD formatting helpers
+lib/store.js    Vercel balance store: Upstash Redis REST (optional) or per-instance memory
+lib/vercel-api.js  Request routing and handlers used by api/index.js
+server.js       Zero-dependency local server: static files, JSON API, SSE, data/balance.json
+vercel.json     Vercel rewrites and Function configuration (duration, cancellation)
+.vercelignore   Local-only files excluded from Vercel deployments
+data/balance.json  Local persisted balance (created automatically; excluded from static serving)
 ```
 
 The two original PNG screenshots are left untouched.
 
 ## API
 
-All responses are JSON. The server listens on `127.0.0.1:3000` by default.
+All responses are JSON. The local server listens on `127.0.0.1:3000` by default; on Vercel the same routes are served by `api/index.js`.
 
 ### `GET /api/health`
 
 ```json
 { "ok": true, "service": "phone-dialer", "time": "2026-12-18T14:44:44.129Z" }
 ```
+
+On Vercel the response also includes `"storage": "memory"` or `"storage": "redis"`.
 
 ### `GET /api/balance`
 
@@ -115,7 +160,7 @@ All responses are JSON. The server listens on `127.0.0.1:3000` by default.
 
 ### `POST /api/balance`
 
-Updates one or both amounts, persists them to `data/balance.json`, broadcasts a `balance` SSE event and returns `{ "ok": true, "balance": { … } }`.
+Updates one or both amounts, persists them (`data/balance.json` on the local server, the Redis store when configured on Vercel), broadcasts a `balance` SSE event (locally; polled and pushed on Vercel) and returns `{ "ok": true, "balance": { … } }`.
 
 ```powershell
 # add GHS 50 to both balances
@@ -175,4 +220,4 @@ data: {"currentBalance":605.14,"availableBalance":605.14,"currency":"GHS","updat
 
 ## Connecting real USSD (optional)
 
-Calls and USSD are **simulated** in this project — no telephony credentials or modem are included. To drive real USSD from a GSM modem, Android phone gateway or an aggregator (e.g. a mobile-money USSD gateway), replace the body of `handleUssd()` in `server.js` with a call to your gateway, keeping the same response shape (`ok`, `code`, `text`, `currentBalance`, `availableBalance`, `currency`, `updatedAt`). The front-end needs no changes. If you also want real voice calls, the **green call button** → `startCall()` in `app.js` is the single place to swap in your telephony provider's click-to-call API.
+Calls and USSD are **simulated** in this project — no telephony credentials or modem are included. To drive real USSD from a GSM modem, Android phone gateway or an aggregator (e.g. a mobile-money USSD gateway), replace the body of `handleUssd()` in `server.js` (local) and in `lib/vercel-api.js` (Vercel) with a call to your gateway, keeping the same response shape (`ok`, `code`, `text`, `currentBalance`, `availableBalance`, `currency`, `updatedAt`). The front-end needs no changes. If you also want real voice calls, the **green call button** → `startCall()` in `app.js` is the single place to swap in your telephony provider's click-to-call API.

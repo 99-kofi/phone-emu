@@ -4,6 +4,10 @@ data/
 # Dependencies (the project has none, kept for safety)
 node_modules/
 
+# Vercel CLI link metadata and pulled local env files
+.vercel
+.env*.local
+
 # Logs and OS noise
 *.log
 .DS_Store

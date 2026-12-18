@@ -12,6 +12,15 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  DEFAULT_BALANCE,
+  INVALID_MMI_TEXT,
+  USSD_CODE,
+  cleanAmount,
+  nextTimestamp,
+  normalizeStored,
+  ussdText,
+} from './lib/balance.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, 'data');
@@ -19,12 +28,6 @@ const DATA_FILE = path.join(DATA_DIR, 'balance.json');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
-const USSD_CODE = '*170#';
-const DEFAULT_BALANCE = Object.freeze({
-  currentBalance: 555.14,
-  availableBalance: 555.14,
-  currency: 'GHS',
-});
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -45,28 +48,6 @@ const MIME = {
 /* ------------------------------------------------------------------ */
 /* Balance state                                                       */
 /* ------------------------------------------------------------------ */
-
-const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
-const isAmount = (n) => typeof n === 'number' && Number.isFinite(n);
-
-function cleanAmount(value) {
-  const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-  if (!isAmount(n) || n < 0 || n > 99_999_999.99) return null;
-  return round2(n);
-}
-
-function normalizeStored(raw, fallback) {
-  if (!raw || typeof raw !== 'object') return null;
-  const current = cleanAmount(raw.currentBalance);
-  const available = cleanAmount(raw.availableBalance);
-  if (current === null || available === null) return null;
-  return {
-    currentBalance: current,
-    availableBalance: available,
-    currency: typeof raw.currency === 'string' && raw.currency.trim() ? raw.currency.trim().slice(0, 6) : fallback.currency,
-    updatedAt: typeof raw.updatedAt === 'string' && !Number.isNaN(Date.parse(raw.updatedAt)) ? raw.updatedAt : new Date().toISOString(),
-  };
-}
 
 function loadBalance() {
   try {
@@ -92,31 +73,6 @@ function persistBalance(balance) {
 
 let balance = loadBalance();
 persistBalance(balance);
-
-function nextTimestamp(previous) {
-  let now = Date.now();
-  const prev = Date.parse(previous);
-  if (!Number.isNaN(prev) && now <= prev) now = prev + 1;
-  return new Date(now).toISOString();
-}
-
-/* ------------------------------------------------------------------ */
-/* USSD formatting                                                     */
-/* ------------------------------------------------------------------ */
-
-function formatAmount(amount) {
-  return Number(amount).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-}
-
-function ussdText(b) {
-  return (
-    `Current Balance: ${b.currency} ${formatAmount(b.currentBalance)}, ` +
-    `Available Balance: ${b.currency} ${formatAmount(b.availableBalance)}`
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* SSE clients                                                         */
@@ -317,7 +273,7 @@ async function handleUssd(req, res) {
   sendJson(res, 200, {
     ok: false,
     code: code.slice(0, 32),
-    text: 'Invalid MMI code. Please check the code and try again.',
+    text: INVALID_MMI_TEXT,
   });
 }
 

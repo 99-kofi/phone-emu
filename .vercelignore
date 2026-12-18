@@ -1,0 +1,6 @@
+# Local development only: the deployed app serves the static files plus /api
+server.js
+data
+README.md
+IMG_3469.png
+74E99FDC-63E4-4F82-8F66-3E6897BACE7B.png
