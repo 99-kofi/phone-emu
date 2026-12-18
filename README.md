@@ -52,6 +52,7 @@ The repo is ready to deploy as-is: no framework, no build command, no dependenci
 - `api/index.js` is a single Node.js Function handling every `/api/*` route, routed via the rewrite in `vercel.json`.
 - `lib/` holds shared balance helpers, the Function handler, and the balance store.
 - `server.js`, `data/` and the reference PNGs are local-only and excluded from the deployment via `.vercelignore`.
+- `vercel.json` pins `"framework": null` (the **Other** preset). This matters: with the Node preset, Vercel treats the root `app.js` as a server entrypoint and fails with `ReferenceError: document is not defined`. The setting in `vercel.json` overrides the project's Framework Preset, so keep it even if the dashboard shows "Node".
 
 **Option A — GitHub integration (recommended):** in Vercel choose **Add New → Project → Import** `99-kofi/phone-emu`. Keep the framework preset as **Other** and leave build/output settings empty. After that, every push to `main` deploys to production automatically.
 
